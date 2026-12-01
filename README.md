@@ -1,5 +1,4 @@
-# OpenTherm Boiler Control with ESPHome: Modulating, PID-Trimmed Flow Temperature Alongside Two Evohome Controllers (Design Stage)
-
+# OpenTherm Boiler Control with ESPHome: Modulating, PID-Trimmed Flow Temperature Alongside Two Evohome Controllers
 **Moving a system boiler from on/off switching to modulating flow-temperature control over OpenTherm, the way a BMS controls a plant room: a dedicated controller drives the boiler with a weather-compensated, PID-trimmed setpoint, while zone control (two Honeywell Evohome systems) becomes an input. The design works around Evohome's one-controller-per-boiler OpenTherm limit, keeps a hard-wired fall-back to the existing BDR91 control, and is set out as a commissioning plan with tests, metrics and use cases.**
 
 [![YouTube](https://img.shields.io/badge/YouTube-The%20Control%20Cabinet-red?logo=youtube)](https://www.youtube.com/channel/UC5Cupmz7vlfcodpCX7k8iuQ)
