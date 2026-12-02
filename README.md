@@ -7,7 +7,7 @@
 ![Status](https://img.shields.io/badge/Status-Design%20stage-yellow)
 
 > **The short version:**
-> - **Today:** four Evohome BDR91 relays switch the boiler on and off at whatever flow temperature its dial is set to.
+> - **Today:** four Evohome BDR91 relays switch the boiler on and off at a fixed flow temperature set on its dial (65 °C since 28 Nov, from the plant monitoring).
 > - **The plan:** a DIYLESS OpenTherm master shield on a dedicated ESP8266 node becomes the boiler's **only controller**. Its flow setpoint comes from **weather compensation + a PID trim** driven by zone demand, with **DHW priority**, **anti-cycling** and **safe fall-backs**.
 > - **Evohome stays** for room and zone control. Its demand is read three ways: **hard-wired** (opto inputs on every BDR91), **RAMSES-II** radio (per-zone heat demand) and the **cloud** (back-up).
 > - **An interlocked changeover** switches the boiler between OpenTherm control and the original BDR91 switched lives, so the house is never left without heating.
@@ -17,6 +17,20 @@
 **Portfolio position:** Automation level · plant control strategy. Step **E** of the delivery sequence: after the [supervisory layer](https://github.com/the-control-cabinet/ha-node-red-supervisory-layer), [optimum start/stop](https://github.com/the-control-cabinet/optimum-start-stop-supervisory) and the [PID rig exercise](https://github.com/the-control-cabinet/pid-anti-hunt-control-rig). Built on: [Heating plant monitoring](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome) (opto demand inputs, flow/return, boiler state) · [Evohome & RAMSES-II](https://github.com/the-control-cabinet/evohome-heating-controls-ramses-integration) (zone demand)
 
 ---
+
+## Design inputs from measurement (Nov 2026)
+
+The plant has now been measured (step A). What the data showed, and what it changes in this design:
+
+| Measured | Source | Design consequence |
+|---|---|---|
+| The boiler has **no anti-cycle setting**, a **6.1 kW minimum**, and cuts out at 72-73 °C then waits a fixed 86-120 s before relighting | [Plant doc 16](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome/blob/main/docs/16-boiler-states-short-cycling-and-v3.md) | Minimum on and off times are the controller's job, in software; modulate down well before the cut-out |
+| The upstairs radiator BDR91 is bound as the **boiler relay**; the underfloor BDR91 is a zone valve giving **48 s pulses** with no minimum on time | [Evohome B12](https://github.com/the-control-cabinet/evohome-heating-controls-ramses-integration/blob/main/docs/B12-hub-settings-and-change-log.md), [plant doc 16 §12](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome/blob/main/docs/16-boiler-states-short-cycling-and-v3.md#12-short-cycling-23-26-nov-where-the-short-burns-come-from) | Decide firing from **zone demand** (RAMSES-II), not from relay pulses; apply a minimum on time to underfloor calls |
+| Evohome's zone-to-relay curve is steep and follows the **highest** zone (zones at ~60 % → relay ~23 %) | [Evohome B8 §8](https://github.com/the-control-cabinet/evohome-heating-controls-ramses-integration/blob/main/docs/B8-ufh-demand-decoding.md) | Trim the flow setpoint from the zone demands directly |
+| **~225 L of system water against the boiler's 8 L vessel**: enough for ~65 °C flow (needs ~10 L), short at 80 °C (needs ~14 L) | [Plant doc 22](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome/blob/main/docs/22-system-volume-and-expansion.md) | **Cap the weather-compensated flow at 65 °C** until a larger vessel is fitted |
+| Pump minimum speed P1 (100 %): one burn per radiator call; flow 65 °C kept; condensing share 55 → ~67 % | [Plant doc 16 §13](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome/blob/main/docs/16-boiler-states-short-cycling-and-v3.md#13-verdicts-27-29-nov-pump-at-100--kept-flow-at-65-c-kept) | Keep P1; this is the "before" state for M&V |
+| Gas ~11.9 kWh per degree-day + 20 kWh/day; starts per degree-day 3.6-3.8 | [Plant doc 20](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome/blob/main/docs/20-gas-use-vs-weather-and-condensing.md) | The M&V baseline the OpenTherm stage is judged against |
+| **No automatic bypass** (the boiler manual requires one with TRVs everywhere); a towel rail is left open meanwhile | [Evohome A6](https://github.com/the-control-cabinet/evohome-heating-controls-ramses-integration/blob/main/docs/A6-pump-overrun-and-bypass.md) | Bypass fitted before OpenTherm commissioning (low-load modulation needs the flow path) |
 
 ## Architecture
 

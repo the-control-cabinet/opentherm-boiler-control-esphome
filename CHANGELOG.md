@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.3.0] - 2026-12-02 (batch 23)
+- New section **Design inputs from measurement**: no anti-cycle setting and the 6.1 kW minimum (software minimum on/off times), relay roles and 48 s underfloor pulses (fire from zone demand), the steep demand curve, **flow capped at 65 °C until a larger vessel is fitted** (~225 L vs 8 L), pump P1 and flow 65 °C as the before state, gas baseline, bypass before commissioning.
+
 ## [0.2.2] - 2026-12-01 (batch 22)
 - README: status moved from the title to the status badge; portfolio numbering replaced by the programme steps (A-F) and levels; portfolio badge links to the account page.
 
